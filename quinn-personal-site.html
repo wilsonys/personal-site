@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quinn Wilson</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #f0ede8;
+      --paper: #0a0a0a;
+      --muted: #555;
+      --rule: #222;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background-color: #0a0a0a;
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-weight: 300;
+      cursor: none;
+    }
+
+    /* ── NOISE TEXTURE ── */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      pointer-events: none;
+      z-index: 9997;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+
+    /* ── CURSOR ── */
+    #cursor-dot {
+      position: fixed;
+      width: 6px; height: 6px;
+      background: var(--ink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease;
+    }
+
+    #cursor-ring {
+      position: fixed;
+      width: 30px; height: 30px;
+      border: 1px solid rgba(240,237,232,0.15);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: width 0.25s ease, height 0.25s ease;
+    }
+
+    body.cursor-hover #cursor-dot { transform: translate(-50%, -50%) scale(2.2); }
+    body.cursor-hover #cursor-ring { width: 44px; height: 44px; border-color: rgba(240,237,232,0.08); }
+
+    @media (hover: none) {
+      #cursor-dot, #cursor-ring { display: none; }
+      body { cursor: auto; overflow: auto; }
+      html { overflow: auto; }
+    }
+
+    /* ── LAYOUT ── */
+    .page {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2.2rem;
+      max-width: 580px;
+      width: 100%;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      gap: 1.4rem;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-name {
+      font-family: var(--font-mono);
+      font-size: clamp(2rem, 3.5vw, 3rem);
+      font-weight: 300;
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      color: #f0ede8;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.1s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+
+    .hero-meta {
+      opacity: 0;
+      animation: fadeUp 0.8s 0.3s cubic-bezier(0.16,1,0.3,1) forwards;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .hero-tagline {
+      font-size: 0.92rem;
+      font-family: var(--font-mono);
+      font-weight: 300;
+      line-height: 1.8;
+      max-width: 380px;
+      margin-top: 0.4rem;
+      min-height: 1.8em;
+    }
+
+    .typed-cursor {
+      display: inline-block;
+      width: 1.5px;
+      height: 0.9em;
+      background: #555;
+      margin-left: 1px;
+      vertical-align: text-bottom;
+      animation: blink 0.9s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50%       { opacity: 0; }
+    }
+
+    /* ── SYNTAX COLORS ── */
+    .syn-consultant { color: #a8c8a0; }
+    .syn-builder    { color: #89aec8; }
+    .syn-operator   { color: #c8a882; }
+    .syn-white      { color: #e0e0e0; }
+    .syn-dim        { color: #444;    }
+
+    /* ── CTA ── */
+    .hero-cta {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+
+    .btn-wrap { position: relative; display: inline-block; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      color: #888;
+      padding: 0;
+      border: none;
+      background: none;
+      transition: color 0.2s, transform 0.1s ease;
+    }
+
+    .btn::after {
+      content: '↗';
+      font-size: 0.75rem;
+      transition: transform 0.2s, color 0.2s;
+    }
+
+    .btn:hover { color: #f0ede8; }
+    .btn:hover::after { transform: translate(2px, -2px); }
+
+    /* ── RIGHT COLUMN ── */
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+      align-items: center;
+      text-align: center;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.9s cubic-bezier(0.16,1,0.3,1) forwards;
+    }
+
+    .info-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #444;
+      margin-bottom: 0.6rem;
+    }
+
+    .info-items {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      align-items: center;
+    }
+
+    .info-item {
+      font-size: 0.88rem;
+      font-weight: 300;
+      color: #888;
+      line-height: 1.7;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 0;
+      border-top: 1px solid var(--rule);
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      letter-spacing: -0.01em;
+      width: 100%;
+      max-width: 580px;
+      margin-top: 2rem;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 860px) {
+      html, body { overflow: auto; }
+      .page { padding: 2rem; height: auto; min-height: 100vh; justify-content: flex-start; padding-top: 4rem; }
+      .hero-name { font-size: 2rem; }
+    }
+
+    @media (max-width: 500px) {
+      .page { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <div class="page">
+
+    <div class="hero">
+
+      <!-- Name + Tagline + Buttons -->
+      <div class="hero-left">
+        <h1 class="hero-name">Quinn Wilson</h1>
+
+        <div class="hero-meta">
+          <p class="hero-tagline" id="tagline"><span class="typed-cursor"></span></p>
+        </div>
+
+        <div class="hero-cta">
+          <div class="btn-wrap"><a href="mailto:qtwilson10@gmail.com" class="btn">Get in Touch</a></div>
+          <div class="btn-wrap"><a href="https://linkedin.com/in/quinntwilson" target="_blank" class="btn">LinkedIn</a></div>
+        </div>
+      </div>
+
+      <!-- Currently + Interested In -->
+      <div class="hero-right">
+
+        <div class="info-block">
+          <p class="info-label">Currently</p>
+          <div class="info-items">
+            <span class="info-item">Consultant at Deloitte focused on digital transformation and AI strategy + governance</span>
+          </div>
+        </div>
+
+        <div class="info-block">
+          <p class="info-label">Interested In</p>
+          <div class="info-items">
+            <span class="info-item">Building tools that change how people work</span>
+            <span class="info-item">How companies form AI strategy and make it real</span>
+            <span class="info-item">Drawn to roles with real ownership across technology and product</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer>
+      <span>Quinn Wilson</span>
+      <span>Boston, MA &nbsp;·&nbsp; © 2026</span>
+    </footer>
+
+  </div>
+
+  <script>
+    // ── CURSOR ──
+    const dot  = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    let mx = -100, my = -100, rx = -100, ry = -100;
+
+    document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+    (function lerp() {
+      rx += (mx - rx) * 0.13;
+      ry += (my - ry) * 0.13;
+      dot.style.left  = mx + 'px';
+      dot.style.top   = my + 'px';
+      ring.style.left = rx + 'px';
+      ring.style.top  = ry + 'px';
+      requestAnimationFrame(lerp);
+    })();
+
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+    });
+
+    // ── TYPED TAGLINE ──
+    const taglineEl = document.getElementById('tagline');
+
+    const segments = [
+      { text: 'Consultant',    cls: 'syn-consultant' },
+      { text: ',',             cls: 'syn-dim'         },
+      { text: ' builder',      cls: 'syn-builder'     },
+      { text: ',',             cls: 'syn-dim'         },
+      { text: ' and',          cls: 'syn-dim'         },
+      { text: ' operator',     cls: 'syn-operator'    },
+      { text: ' at the',       cls: 'syn-dim'         },
+      { text: ' intersection', cls: 'syn-white'       },
+      { text: ' of',           cls: 'syn-dim'         },
+      { text: ' enterprise',   cls: 'syn-white'       },
+      { text: ' and',          cls: 'syn-dim'         },
+      { text: ' AI',           cls: 'syn-white'       },
+      { text: '.',             cls: 'syn-dim'         },
+    ];
+
+    const chars = [];
+    segments.forEach(seg => {
+      for (const ch of seg.text) chars.push({ ch, cls: seg.cls });
+    });
+
+    let idx = 0;
+
+    function buildHTML(upTo) {
+      let html = '', i = 0;
+      while (i < upTo) {
+        const cls = chars[i].cls;
+        let word = '';
+        while (i < upTo && chars[i].cls === cls) { word += chars[i].ch; i++; }
+        html += `<span class="${cls}">${word}</span>`;
+      }
+      return html;
+    }
+
+    function type() {
+      if (idx <= chars.length) {
+        taglineEl.innerHTML = buildHTML(idx) + '<span class="typed-cursor"></span>';
+        idx++;
+        setTimeout(type, 32 + Math.random() * 20);
+      }
+    }
+
+    setTimeout(type, 900);
+
+    // ── MAGNETIC BUTTONS ──
+    document.querySelectorAll('.btn-wrap').forEach(wrap => {
+      const btn = wrap.querySelector('.btn');
+      const strength = 0.35;
+
+      wrap.addEventListener('mousemove', e => {
+        const rect = wrap.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const maxDist = Math.max(rect.width, rect.height) * 1.2;
+        if (dist < maxDist) {
+          const pull = (1 - dist / maxDist) * strength;
+          btn.style.transform = `translate(${dx * pull}px, ${dy * pull}px)`;
+        }
+      });
+
+      wrap.addEventListener('mouseleave', () => {
+        btn.style.transform = 'translate(0, 0)';
+        btn.style.transition = 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s';
+        setTimeout(() => btn.style.transition = 'color 0.2s', 400);
+      });
+
+      wrap.addEventListener('mouseenter', () => {
+        btn.style.transition = 'transform 0.1s ease, color 0.2s';
+      });
+    });
+  </script>
+
+</body>
+</html>
